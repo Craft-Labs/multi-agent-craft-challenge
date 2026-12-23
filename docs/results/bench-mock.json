@@ -1,0 +1,763 @@
+{
+  "llm": "mock",
+  "reps": 3,
+  "latency_scale": 0.05,
+  "rows": [
+    {
+      "arch": "hierarchy",
+      "scenario": "happy",
+      "status": "accepted",
+      "error": "",
+      "success": true,
+      "llm_calls": 11,
+      "input_tokens": 5853,
+      "output_tokens": 3378,
+      "total_tokens": 9231,
+      "cost_usd": 0.06823,
+      "coordination_tokens": 2513,
+      "coordination_share": 0.272,
+      "coordination_calls": 4,
+      "max_prompt_tokens": 1279,
+      "mean_prompt_tokens": 532,
+      "by_category": {
+        "coordination": {
+          "calls": 4,
+          "in": 1377,
+          "out": 1136,
+          "max_in": 425
+        },
+        "execution": {
+          "calls": 5,
+          "in": 3337,
+          "out": 2166,
+          "max_in": 1279
+        },
+        "verification": {
+          "calls": 2,
+          "in": 1139,
+          "out": 76,
+          "max_in": 914
+        }
+      },
+      "by_actor": {
+        "pm": {
+          "calls": 2,
+          "in": 712,
+          "out": 225,
+          "max_in": 425
+        },
+        "tech_lead": {
+          "calls": 2,
+          "in": 665,
+          "out": 911,
+          "max_in": 361
+        },
+        "db": {
+          "calls": 2,
+          "in": 1015,
+          "out": 192,
+          "max_in": 568
+        },
+        "be": {
+          "calls": 2,
+          "in": 1815,
+          "out": 1437,
+          "max_in": 1279
+        },
+        "fe": {
+          "calls": 1,
+          "in": 507,
+          "out": 537,
+          "max_in": 507
+        },
+        "qa": {
+          "calls": 2,
+          "in": 1139,
+          "out": 76,
+          "max_in": 914
+        }
+      },
+      "wall_s": 3.75,
+      "llm_serial_s": 3.19,
+      "llm_busy_s": 2.48,
+      "parallel_speedup": 1.29,
+      "peak_concurrency": 3,
+      "retries": 2,
+      "escalations": 0,
+      "pm_rewrites": 0,
+      "cross_agent_escalations": 0,
+      "guards_fired": 0,
+      "criteria_total": 5,
+      "criteria_verified": 5,
+      "criteria_deferred": 0,
+      "story_version": 1,
+      "tokens_estimated": true,
+      "reps": 3,
+      "success_rate": 1.0
+    },
+    {
+      "arch": "flat-shared",
+      "scenario": "happy",
+      "status": "accepted",
+      "error": "",
+      "success": true,
+      "llm_calls": 13,
+      "input_tokens": 32644,
+      "output_tokens": 3376,
+      "total_tokens": 36020,
+      "cost_usd": 0.14857,
+      "coordination_tokens": 16799,
+      "coordination_share": 0.466,
+      "coordination_calls": 6,
+      "max_prompt_tokens": 3778,
+      "mean_prompt_tokens": 2511,
+      "by_category": {
+        "coordination": {
+          "calls": 6,
+          "in": 15665,
+          "out": 1134,
+          "max_in": 3654
+        },
+        "execution": {
+          "calls": 5,
+          "in": 11050,
+          "out": 2166,
+          "max_in": 3778
+        },
+        "verification": {
+          "calls": 2,
+          "in": 5929,
+          "out": 76,
+          "max_in": 3309
+        }
+      },
+      "by_actor": {
+        "supervisor": {
+          "calls": 6,
+          "in": 15665,
+          "out": 1134,
+          "max_in": 3654
+        },
+        "db": {
+          "calls": 2,
+          "in": 4419,
+          "out": 192,
+          "max_in": 3067
+        },
+        "be": {
+          "calls": 2,
+          "in": 5219,
+          "out": 1437,
+          "max_in": 3778
+        },
+        "fe": {
+          "calls": 1,
+          "in": 1412,
+          "out": 537,
+          "max_in": 1412
+        },
+        "qa": {
+          "calls": 2,
+          "in": 5929,
+          "out": 76,
+          "max_in": 3309
+        }
+      },
+      "wall_s": 3.92,
+      "llm_serial_s": 3.42,
+      "llm_busy_s": 2.68,
+      "parallel_speedup": 1.27,
+      "peak_concurrency": 3,
+      "retries": 2,
+      "escalations": 0,
+      "pm_rewrites": 0,
+      "cross_agent_escalations": 0,
+      "guards_fired": 0,
+      "criteria_total": 5,
+      "criteria_verified": 5,
+      "criteria_deferred": 0,
+      "story_version": 1,
+      "tokens_estimated": true,
+      "reps": 3,
+      "success_rate": 1.0
+    },
+    {
+      "arch": "flat-lean",
+      "scenario": "happy",
+      "status": "accepted",
+      "error": "",
+      "success": true,
+      "llm_calls": 9,
+      "input_tokens": 5037,
+      "output_tokens": 3362,
+      "total_tokens": 8399,
+      "cost_usd": 0.06554,
+      "coordination_tokens": 1681,
+      "coordination_share": 0.2,
+      "coordination_calls": 2,
+      "max_prompt_tokens": 1279,
+      "mean_prompt_tokens": 560,
+      "by_category": {
+        "coordination": {
+          "calls": 2,
+          "in": 561,
+          "out": 1120,
+          "max_in": 308
+        },
+        "execution": {
+          "calls": 5,
+          "in": 3337,
+          "out": 2166,
+          "max_in": 1279
+        },
+        "verification": {
+          "calls": 2,
+          "in": 1139,
+          "out": 76,
+          "max_in": 914
+        }
+      },
+      "by_actor": {
+        "supervisor": {
+          "calls": 2,
+          "in": 561,
+          "out": 1120,
+          "max_in": 308
+        },
+        "db": {
+          "calls": 2,
+          "in": 1015,
+          "out": 192,
+          "max_in": 568
+        },
+        "be": {
+          "calls": 2,
+          "in": 1815,
+          "out": 1437,
+          "max_in": 1279
+        },
+        "fe": {
+          "calls": 1,
+          "in": 507,
+          "out": 537,
+          "max_in": 507
+        },
+        "qa": {
+          "calls": 2,
+          "in": 1139,
+          "out": 76,
+          "max_in": 914
+        }
+      },
+      "wall_s": 3.81,
+      "llm_serial_s": 3.11,
+      "llm_busy_s": 2.4,
+      "parallel_speedup": 1.29,
+      "peak_concurrency": 3,
+      "retries": 2,
+      "escalations": 0,
+      "pm_rewrites": 0,
+      "cross_agent_escalations": 0,
+      "guards_fired": 0,
+      "criteria_total": 5,
+      "criteria_verified": 5,
+      "criteria_deferred": 0,
+      "story_version": 1,
+      "tokens_estimated": true,
+      "reps": 3,
+      "success_rate": 1.0
+    },
+    {
+      "arch": "hierarchy",
+      "scenario": "vague",
+      "status": "accepted",
+      "error": "",
+      "success": true,
+      "llm_calls": 8,
+      "input_tokens": 3251,
+      "output_tokens": 2521,
+      "total_tokens": 5772,
+      "cost_usd": 0.04757,
+      "coordination_tokens": 2930,
+      "coordination_share": 0.508,
+      "coordination_calls": 5,
+      "max_prompt_tokens": 536,
+      "mean_prompt_tokens": 406,
+      "by_category": {
+        "coordination": {
+          "calls": 5,
+          "in": 1761,
+          "out": 1169,
+          "max_in": 430
+        },
+        "execution": {
+          "calls": 3,
+          "in": 1490,
+          "out": 1352,
+          "max_in": 536
+        }
+      },
+      "by_actor": {
+        "pm": {
+          "calls": 3,
+          "in": 1130,
+          "out": 340,
+          "max_in": 430
+        },
+        "tech_lead": {
+          "calls": 2,
+          "in": 631,
+          "out": 829,
+          "max_in": 361
+        },
+        "db": {
+          "calls": 1,
+          "in": 447,
+          "out": 96,
+          "max_in": 447
+        },
+        "be": {
+          "calls": 1,
+          "in": 536,
+          "out": 719,
+          "max_in": 536
+        },
+        "fe": {
+          "calls": 1,
+          "in": 507,
+          "out": 537,
+          "max_in": 507
+        }
+      },
+      "wall_s": 2.86,
+      "llm_serial_s": 2.36,
+      "llm_busy_s": 1.77,
+      "parallel_speedup": 1.34,
+      "peak_concurrency": 3,
+      "retries": 0,
+      "escalations": 1,
+      "pm_rewrites": 1,
+      "cross_agent_escalations": 1,
+      "guards_fired": 0,
+      "criteria_total": 5,
+      "criteria_verified": 5,
+      "criteria_deferred": 0,
+      "story_version": 2,
+      "tokens_estimated": true,
+      "reps": 3,
+      "success_rate": 1.0
+    },
+    {
+      "arch": "flat-shared",
+      "scenario": "vague",
+      "status": "accepted",
+      "error": "",
+      "success": true,
+      "llm_calls": 7,
+      "input_tokens": 10498,
+      "output_tokens": 2515,
+      "total_tokens": 13013,
+      "cost_usd": 0.06922,
+      "coordination_tokens": 7282,
+      "coordination_share": 0.56,
+      "coordination_calls": 4,
+      "max_prompt_tokens": 2732,
+      "mean_prompt_tokens": 1500,
+      "by_category": {
+        "coordination": {
+          "calls": 4,
+          "in": 6119,
+          "out": 1163,
+          "max_in": 2732
+        },
+        "execution": {
+          "calls": 3,
+          "in": 4379,
+          "out": 1352,
+          "max_in": 1499
+        }
+      },
+      "by_actor": {
+        "supervisor": {
+          "calls": 4,
+          "in": 6119,
+          "out": 1163,
+          "max_in": 2732
+        },
+        "db": {
+          "calls": 1,
+          "in": 1410,
+          "out": 96,
+          "max_in": 1410
+        },
+        "be": {
+          "calls": 1,
+          "in": 1499,
+          "out": 719,
+          "max_in": 1499
+        },
+        "fe": {
+          "calls": 1,
+          "in": 1470,
+          "out": 537,
+          "max_in": 1470
+        }
+      },
+      "wall_s": 2.84,
+      "llm_serial_s": 2.38,
+      "llm_busy_s": 1.77,
+      "parallel_speedup": 1.34,
+      "peak_concurrency": 3,
+      "retries": 0,
+      "escalations": 1,
+      "pm_rewrites": 1,
+      "cross_agent_escalations": 0,
+      "guards_fired": 0,
+      "criteria_total": 5,
+      "criteria_verified": 5,
+      "criteria_deferred": 0,
+      "story_version": 2,
+      "tokens_estimated": true,
+      "reps": 3,
+      "success_rate": 1.0
+    },
+    {
+      "arch": "flat-lean",
+      "scenario": "vague",
+      "status": "accepted",
+      "error": "",
+      "success": true,
+      "llm_calls": 5,
+      "input_tokens": 2134,
+      "output_tokens": 2508,
+      "total_tokens": 4642,
+      "cost_usd": 0.04402,
+      "coordination_tokens": 1800,
+      "coordination_share": 0.388,
+      "coordination_calls": 2,
+      "max_prompt_tokens": 536,
+      "mean_prompt_tokens": 427,
+      "by_category": {
+        "coordination": {
+          "calls": 2,
+          "in": 644,
+          "out": 1156,
+          "max_in": 403
+        },
+        "execution": {
+          "calls": 3,
+          "in": 1490,
+          "out": 1352,
+          "max_in": 536
+        }
+      },
+      "by_actor": {
+        "supervisor": {
+          "calls": 2,
+          "in": 644,
+          "out": 1156,
+          "max_in": 403
+        },
+        "db": {
+          "calls": 1,
+          "in": 447,
+          "out": 96,
+          "max_in": 447
+        },
+        "be": {
+          "calls": 1,
+          "in": 536,
+          "out": 719,
+          "max_in": 536
+        },
+        "fe": {
+          "calls": 1,
+          "in": 507,
+          "out": 537,
+          "max_in": 507
+        }
+      },
+      "wall_s": 2.6,
+      "llm_serial_s": 2.26,
+      "llm_busy_s": 1.66,
+      "parallel_speedup": 1.36,
+      "peak_concurrency": 3,
+      "retries": 0,
+      "escalations": 1,
+      "pm_rewrites": 1,
+      "cross_agent_escalations": 0,
+      "guards_fired": 0,
+      "criteria_total": 5,
+      "criteria_verified": 5,
+      "criteria_deferred": 0,
+      "story_version": 2,
+      "tokens_estimated": true,
+      "reps": 3,
+      "success_rate": 1.0
+    },
+    {
+      "arch": "hierarchy",
+      "scenario": "stuck",
+      "status": "accepted",
+      "error": "",
+      "success": true,
+      "llm_calls": 18,
+      "input_tokens": 11222,
+      "output_tokens": 6704,
+      "total_tokens": 17926,
+      "cost_usd": 0.13423,
+      "coordination_tokens": 4989,
+      "coordination_share": 0.278,
+      "coordination_calls": 7,
+      "max_prompt_tokens": 1367,
+      "mean_prompt_tokens": 623,
+      "by_category": {
+        "coordination": {
+          "calls": 7,
+          "in": 2607,
+          "out": 2382,
+          "max_in": 608
+        },
+        "execution": {
+          "calls": 8,
+          "in": 5831,
+          "out": 4187,
+          "max_in": 1367
+        },
+        "verification": {
+          "calls": 3,
+          "in": 2784,
+          "out": 135,
+          "max_in": 928
+        }
+      },
+      "by_actor": {
+        "pm": {
+          "calls": 3,
+          "in": 1330,
+          "out": 574,
+          "max_in": 608
+        },
+        "tech_lead": {
+          "calls": 4,
+          "in": 1277,
+          "out": 1808,
+          "max_in": 400
+        },
+        "db": {
+          "calls": 2,
+          "in": 914,
+          "out": 192,
+          "max_in": 467
+        },
+        "be": {
+          "calls": 4,
+          "in": 3883,
+          "out": 2921,
+          "max_in": 1367
+        },
+        "fe": {
+          "calls": 2,
+          "in": 1034,
+          "out": 1074,
+          "max_in": 527
+        },
+        "qa": {
+          "calls": 3,
+          "in": 2784,
+          "out": 135,
+          "max_in": 928
+        }
+      },
+      "wall_s": 7.7,
+      "llm_serial_s": 6.21,
+      "llm_busy_s": 5.02,
+      "parallel_speedup": 1.24,
+      "peak_concurrency": 3,
+      "retries": 2,
+      "escalations": 1,
+      "pm_rewrites": 1,
+      "cross_agent_escalations": 1,
+      "guards_fired": 1,
+      "criteria_total": 5,
+      "criteria_verified": 5,
+      "criteria_deferred": 1,
+      "story_version": 2,
+      "tokens_estimated": true,
+      "reps": 3,
+      "success_rate": 1.0
+    },
+    {
+      "arch": "flat-shared",
+      "scenario": "stuck",
+      "status": "accepted",
+      "error": "",
+      "success": true,
+      "llm_calls": 23,
+      "input_tokens": 90142,
+      "output_tokens": 6720,
+      "total_tokens": 96862,
+      "cost_usd": 0.37123,
+      "coordination_tokens": 49421,
+      "coordination_share": 0.51,
+      "coordination_calls": 12,
+      "max_prompt_tokens": 6927,
+      "mean_prompt_tokens": 3919,
+      "by_category": {
+        "coordination": {
+          "calls": 12,
+          "in": 47023,
+          "out": 2398,
+          "max_in": 6927
+        },
+        "execution": {
+          "calls": 8,
+          "in": 30272,
+          "out": 4187,
+          "max_in": 5693
+        },
+        "verification": {
+          "calls": 3,
+          "in": 12847,
+          "out": 135,
+          "max_in": 5135
+        }
+      },
+      "by_actor": {
+        "supervisor": {
+          "calls": 12,
+          "in": 47023,
+          "out": 2398,
+          "max_in": 6927
+        },
+        "db": {
+          "calls": 2,
+          "in": 7062,
+          "out": 192,
+          "max_in": 5604
+        },
+        "be": {
+          "calls": 4,
+          "in": 16026,
+          "out": 2921,
+          "max_in": 5693
+        },
+        "fe": {
+          "calls": 2,
+          "in": 7184,
+          "out": 1074,
+          "max_in": 5665
+        },
+        "qa": {
+          "calls": 3,
+          "in": 12847,
+          "out": 135,
+          "max_in": 5135
+        }
+      },
+      "wall_s": 8.21,
+      "llm_serial_s": 6.87,
+      "llm_busy_s": 5.6,
+      "parallel_speedup": 1.23,
+      "peak_concurrency": 3,
+      "retries": 2,
+      "escalations": 1,
+      "pm_rewrites": 1,
+      "cross_agent_escalations": 0,
+      "guards_fired": 1,
+      "criteria_total": 5,
+      "criteria_verified": 5,
+      "criteria_deferred": 1,
+      "story_version": 2,
+      "tokens_estimated": true,
+      "reps": 3,
+      "success_rate": 1.0
+    },
+    {
+      "arch": "flat-lean",
+      "scenario": "stuck",
+      "status": "accepted",
+      "error": "",
+      "success": true,
+      "llm_calls": 15,
+      "input_tokens": 9982,
+      "output_tokens": 6692,
+      "total_tokens": 16674,
+      "cost_usd": 0.13033,
+      "coordination_tokens": 3737,
+      "coordination_share": 0.224,
+      "coordination_calls": 4,
+      "max_prompt_tokens": 1367,
+      "mean_prompt_tokens": 665,
+      "by_category": {
+        "coordination": {
+          "calls": 4,
+          "in": 1367,
+          "out": 2370,
+          "max_in": 581
+        },
+        "execution": {
+          "calls": 8,
+          "in": 5831,
+          "out": 4187,
+          "max_in": 1367
+        },
+        "verification": {
+          "calls": 3,
+          "in": 2784,
+          "out": 135,
+          "max_in": 928
+        }
+      },
+      "by_actor": {
+        "supervisor": {
+          "calls": 4,
+          "in": 1367,
+          "out": 2370,
+          "max_in": 581
+        },
+        "db": {
+          "calls": 2,
+          "in": 914,
+          "out": 192,
+          "max_in": 467
+        },
+        "be": {
+          "calls": 4,
+          "in": 3883,
+          "out": 2921,
+          "max_in": 1367
+        },
+        "fe": {
+          "calls": 2,
+          "in": 1034,
+          "out": 1074,
+          "max_in": 527
+        },
+        "qa": {
+          "calls": 3,
+          "in": 2784,
+          "out": 135,
+          "max_in": 928
+        }
+      },
+      "wall_s": 7.45,
+      "llm_serial_s": 6.1,
+      "llm_busy_s": 4.91,
+      "parallel_speedup": 1.24,
+      "peak_concurrency": 3,
+      "retries": 2,
+      "escalations": 1,
+      "pm_rewrites": 1,
+      "cross_agent_escalations": 0,
+      "guards_fired": 1,
+      "criteria_total": 5,
+      "criteria_verified": 5,
+      "criteria_deferred": 1,
+      "story_version": 2,
+      "tokens_estimated": true,
+      "reps": 3,
+      "success_rate": 1.0
+    }
+  ]
+}
