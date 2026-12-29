@@ -209,7 +209,7 @@ python -m venv .venv ; .\.venv\Scripts\python -m pip install -r requirements.txt
 .\.venv\Scripts\python -m crew run --scenario stuck --arch flat-shared
 .\.venv\Scripts\python -m crew bench                                # the tables above
 .\.venv\Scripts\python -m crew bench --llm anthropic --reps 1       # live numbers (needs ANTHROPIC_API_KEY)
-.\.venv\Scripts\python -m pytest                                    # 34 tests
+.\.venv\Scripts\python -m pytest                                    # 43 tests
 ```
 
 Artifacts, QA report, audit log and metrics land in `out/<scenario>-<arch>/`; `python -m crew replay <dir>`
