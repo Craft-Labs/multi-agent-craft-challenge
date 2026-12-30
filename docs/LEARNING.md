@@ -139,7 +139,34 @@ How to read them honestly:
 * `cross_agent_escalations` counts escalations that hand a decision to a *different* agent. A flat supervisor escalates
   to itself (0 by construction).
 
-## 9. Experiments to run
+## 9. Putting a human in the PM's chair (`python -m crew chat`)
+
+This is the best demonstration of why separable levels matter: to replace the PM we swapped **two Level-1 nodes** and
+touched nothing below them ([`human_strategic.py`](../crew/graphs/human_strategic.py) is the same shape as `strategic.py`).
+The Tech Lead cannot tell whether its boss is a model or a person; it just receives work orders and sends deliveries or
+escalations. The same boundary table applies to the human: the PM may message only the Tech Lead.
+
+Three LangGraph ideas to take away:
+
+* **`interrupt()` + checkpointer.** `human_review` calls `decision = interrupt(ask)`. The graph stops, the checkpointer
+  (`InMemorySaver`) keeps the state, and `graph.stream(Command(resume=decision), config)` continues it. The thread id in
+  `config` is what ties the resume to the paused run. See `ChatSession._run`.
+* **Nodes re-run from the top on resume.** Everything before `interrupt()` executes *again*, so it must be free of side
+  effects. That is why `human_review` emits its audit events only *after* the decision arrives. Move one `ctx.msg(...)`
+  above the `interrupt()` and every run will log it twice.
+* **Observing without polluting the audit.** `RunContext.listeners` lets the UI watch events and "LLM call started/ended"
+  without writing to the audit log (a test still asserts that the state's audit trail equals every event emitted).
+  `stream_mode="values", subgraphs=True` additionally yields the *inner* Level-2 state, which is how the task board updates
+  while the Tech Lead's graph is mid-run.
+
+Also notice what a human PM changes in the metrics: the PM makes **zero LLM calls**, so the "coordination tax" falls to
+the Tech Lead's share alone. The cost moved from tokens to your attention, which is exactly the trade-off a hierarchy
+lets you choose per level.
+
+> **Try it:** tick the free-text criterion and send it (the Tech Lead refuses and escalates to you); then re-check a
+> blocking criterion after the `stuck` escalation and watch the guards fire a second time until the rewrite budget ends the run.
+
+## 10. Experiments to run
 
 1. **Break a guard** - set `max_retries` to 5 in `stuck`; count the extra calls. What is a retry worth?
 2. **Add a fault** - in `llm/mock.py` make the FE worker drop the `remove-btn` class on its first try; watch a third

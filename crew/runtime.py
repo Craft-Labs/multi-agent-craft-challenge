@@ -72,6 +72,16 @@ class RunContext:
         self.events: list[dict] = []
         self.calls: list[CallRecord] = []
         self.exchanges: list[dict] = []   # raw prompts/responses, kept so a run can be inspected and replayed
+        # Observers (e.g. the web UI): fn(kind, payload) for "event", "call_start", "call_end".
+        # They watch the run; they never write to the audit log.
+        self.listeners: list[Callable[[str, dict], None]] = []
+
+    def _emit(self, kind: str, payload: dict) -> None:
+        for fn in list(self.listeners):
+            try:
+                fn(kind, payload)
+            except Exception:
+                pass  # a broken observer must never break a run
 
     # -- audit ------------------------------------------------------------
     def now(self) -> float:
@@ -87,6 +97,7 @@ class RunContext:
             if self.verbose:
                 arrow = f"-> {to}" if to else ""
                 self._print(f"[{ev['t']:7.2f}s] L{level} {actor:<10} {kind:<10} {arrow:<14} {summary}")
+        self._emit("event", ev)
         return ev
 
     def msg(self, level: int, frm: str, to: str, summary: str, **data) -> dict:
@@ -107,7 +118,11 @@ class RunContext:
             idx = len(self.calls)
             self.calls.append(None)  # reserve the slot so parallel calls can't overshoot
         start = self.now()
-        res = self.llm.complete(role, system, user)
+        self._emit("call_start", {"idx": idx, "actor": actor, "role": role, "summary": summary, "start": start})
+        try:
+            res = self.llm.complete(role, system, user)
+        finally:
+            self._emit("call_end", {"idx": idx})
         end = self.now()
         rec = CallRecord(idx, actor, role, CATEGORY[actor], level, res.input_tokens,
                          res.output_tokens, start, end, threading.current_thread().name, res.estimated)

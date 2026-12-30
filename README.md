@@ -33,6 +33,7 @@ can be measured against what it is supposed to beat.
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
 
+.\.venv\Scripts\python -m crew chat                        # browser UI: YOU are the PM (see below)
 .\.venv\Scripts\python -m crew run --scenario happy        # live trace + timeline + scorecard
 .\.venv\Scripts\python -m crew run --scenario vague        # Tech Lead cannot decompose -> PM rewrites
 .\.venv\Scripts\python -m crew run --scenario stuck        # retries exhausted -> escalation -> PM descopes
@@ -40,8 +41,31 @@ python -m venv .venv
 .\.venv\Scripts\python -m crew bench                       # all scenarios x all architectures
 .\.venv\Scripts\python -m crew replay out\stuck-hierarchy  # re-read a stored run, no LLM calls
 .\.venv\Scripts\python -m crew graph --out docs\graphs.md  # Mermaid diagrams
-.\.venv\Scripts\python -m pytest                           # 34 tests
+.\.venv\Scripts\python -m pytest                           # 43 tests
 ```
+
+## Chat UI: be the PM
+
+`python -m crew chat` opens `http://127.0.0.1:8765/`. You take the PM's seat at Level 1; the Tech Lead and everything
+below it are the unchanged Level-2 graph.
+
+1. **Brief the crew**: write the request, tick acceptance criteria (or type a free-text one - it is *not testable*, so the
+   Tech Lead will push back), optionally inject developer mistakes (mock LLM only), or start from one of the three presets.
+2. **Watch**: a chat shows every message (you → Tech Lead → developers → QA), loop-guard banners and escalations;
+   the sidebar shows who is working right now, the Tech Lead's task board (attempts, retries, failing checks),
+   which criteria QA has verified, live tokens/cost/coordination tax, a parallel-execution timeline, the generated code,
+   and (when done) the QA report. Toggles hide Level-2 chatter and LLM-call lines.
+3. **Decide**: the graph pauses at two points and the page shows a decision card.
+   *Escalation* (Tech Lead could not decompose, or retries ran out): keep / defer / rewrite criteria, add new ones,
+   or give up. *Delivery*: accept, or request changes (which sends a revised story back down).
+
+Blocking criteria are unchecked by default (= deferred); re-check one to retry it and watch the guards fire again.
+Refreshing the page reattaches to the session (the id lives in the URL hash). The server binds to `127.0.0.1` only and
+rejects foreign `Host` headers because QA executes model-generated code. Sessions live in memory; each finished one is
+written to `out/chat-<id>-hierarchy-human/`.
+Implementation: [`agents/human_pm.py`](crew/agents/human_pm.py), [`graphs/human_strategic.py`](crew/graphs/human_strategic.py)
+(LangGraph `interrupt` + checkpointer), [`web/session.py`](crew/web/session.py), [`web/server.py`](crew/web/server.py),
+[`web/static/index.html`](crew/web/static/index.html).
 
 Each run writes `out/<scenario>-<arch>/`: `src/` (the generated code), `qa_report.md`, `audit.jsonl`,
 `llm_calls.jsonl`, `metrics.json`, `timeline.txt`.
@@ -90,9 +114,11 @@ crew/
   state.py        shared typed state + reducers (merge_dict, merge_by_seq)
   runtime.py      RunContext: audit log, boundary enforcement, metered LLM entry point
   agents/         pm.py lead.py workers.py qa.py (+ prompts.py, views.py = what each level may see)
-  graphs/         execution.py (L2)  strategic.py (L1)  flat.py (baselines)
+                  human_pm.py = the PM seat occupied by a person
+  graphs/         execution.py (L2)  strategic.py (L1)  human_strategic.py (L1, human PM)  flat.py (baselines)
   domain/         the reading-list domain pack: reference artifacts + executable QA
   llm/            mock.py  anthropic_llm.py
+  web/            session.py (threaded run + feed/snapshot)  server.py (stdlib HTTP)  static/index.html
   metrics.py report.py render.py cli.py runner.py scenarios.py
 tests/            flows, boundaries, QA discrimination, baseline comparison
 docs/             article.md  LEARNING.md  graphs.md  results/

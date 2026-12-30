@@ -120,6 +120,12 @@ def cmd_graph(a) -> int:
     return 0
 
 
+def cmd_chat(a) -> int:
+    from .web.server import serve
+    serve(a.port, open_browser=not a.no_browser)
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="crew", description="Hierarchical multi-agent software crew (POC)")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -152,6 +158,11 @@ def main(argv=None) -> int:
     g = sub.add_parser("graph", help="export Mermaid diagrams of the graphs")
     g.add_argument("--out")
     g.set_defaults(fn=cmd_graph)
+
+    c = sub.add_parser("chat", help="browser chat where YOU are the PM and the Tech Lead listens")
+    c.add_argument("--port", type=int, default=8765)
+    c.add_argument("--no-browser", action="store_true")
+    c.set_defaults(fn=cmd_chat)
 
     a = p.parse_args(argv)
     try:
