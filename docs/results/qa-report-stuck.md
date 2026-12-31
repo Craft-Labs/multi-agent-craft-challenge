@@ -48,20 +48,20 @@
 
 ## Loop guards fired
 
-- t=5.132s tech_lead: loop guard: v1-be-api exhausted 2/2 retries
+- t=5.333s tech_lead: loop guard: v1-be-api exhausted 2/2 retries
 
 ## Run metrics
 
 ```
   outcome           ACCEPTED  (5/5 criteria verified, 1 deferred, story v2)
   LLM calls         18  (coordination 7, execution 8, qa 3)
-  tokens            17,926  (in 11,222 / out 6,704)  [estimated]
-  cost              $0.1342  (illustrative list price)
-  coordination tax  28% of tokens spent by PM / Tech Lead / Supervisor
-  prompt size       max 1,367  mean 623 tokens
-  parallelism       peak 3 concurrent calls, LLM-time speedup x1.24
+  tokens            18,940  (in 12,042 / out 6,898)  [estimated]
+  cost              $0.1396  (illustrative list price)
+  coordination tax  27% of tokens spent by PM / Tech Lead / Supervisor
+  prompt size       max 1,485  mean 669 tokens
+  parallelism       peak 3 concurrent calls, LLM-time speedup x1.23
   control flow      2 retries, 1 escalations (1 to another agent), 1 rewrites, 1 guards fired
-  wall clock        8.07s
+  wall clock        8.04s
 ```
 
 ## Limits of this QA

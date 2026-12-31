@@ -1,0 +1,90 @@
+{
+  "arch": "hierarchy",
+  "scenario": "happy",
+  "status": "accepted",
+  "error": "",
+  "success": true,
+  "llm_calls": 9,
+  "input_tokens": 7229,
+  "output_tokens": 5890,
+  "total_tokens": 13119,
+  "cost_usd": 0.0,
+  "coordination_tokens": 2201,
+  "coordination_share": 0.168,
+  "coordination_calls": 4,
+  "max_prompt_tokens": 2143,
+  "mean_prompt_tokens": 803,
+  "by_category": {
+    "coordination": {
+      "calls": 4,
+      "in": 1376,
+      "out": 825,
+      "max_in": 437
+    },
+    "execution": {
+      "calls": 4,
+      "in": 4334,
+      "out": 4942,
+      "max_in": 2143
+    },
+    "verification": {
+      "calls": 1,
+      "in": 1519,
+      "out": 123,
+      "max_in": 1519
+    }
+  },
+  "by_actor": {
+    "pm": {
+      "calls": 2,
+      "in": 713,
+      "out": 299,
+      "max_in": 437
+    },
+    "tech_lead": {
+      "calls": 2,
+      "in": 663,
+      "out": 526,
+      "max_in": 372
+    },
+    "db": {
+      "calls": 1,
+      "in": 635,
+      "out": 938,
+      "max_in": 635
+    },
+    "be": {
+      "calls": 2,
+      "in": 2965,
+      "out": 2606,
+      "max_in": 2143
+    },
+    "fe": {
+      "calls": 1,
+      "in": 734,
+      "out": 1398,
+      "max_in": 734
+    },
+    "qa": {
+      "calls": 1,
+      "in": 1519,
+      "out": 123,
+      "max_in": 1519
+    }
+  },
+  "wall_s": 312.48,
+  "llm_serial_s": 454.3,
+  "llm_busy_s": 311.06,
+  "parallel_speedup": 1.46,
+  "peak_concurrency": 3,
+  "retries": 1,
+  "escalations": 0,
+  "pm_rewrites": 0,
+  "cross_agent_escalations": 0,
+  "guards_fired": 0,
+  "criteria_total": 5,
+  "criteria_verified": 5,
+  "criteria_deferred": 0,
+  "story_version": 1,
+  "tokens_estimated": false
+}

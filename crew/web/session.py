@@ -20,7 +20,7 @@ from ..config import CrewConfig
 from ..graphs.human_strategic import build_human_strategic_graph
 from ..metrics import compute_metrics
 from ..report import write_run
-from ..runner import RunResult, make_llm
+from ..runner import DEFAULT_MODEL, RunResult, make_llm
 from ..runtime import BoundaryViolation, BudgetExceeded, RunContext
 from ..scenarios import Scenario
 from ..state import active_tasks
@@ -36,10 +36,11 @@ AGENTS = [("pm", "You (PM)", 1), ("tech_lead", "Tech Lead", 1), ("db", "DB dev",
 
 class ChatSession:
     def __init__(self, request: str, rows: list, faults: dict, llm_kind: str = "mock", latency: float = 0.4,
-                 max_retries: int = 2, max_rewrites: int = 2, out_dir: str | None = "out"):
+                 max_retries: int = 2, max_rewrites: int = 2, out_dir: str | None = "out", model: str | None = None):
         self.id = uuid.uuid4().hex[:8]
-        self.request, self.out_dir = request, out_dir
-        self.cfg = CrewConfig(latency_scale=latency, max_retries=max_retries, max_pm_rewrites=max_rewrites)
+        self.request, self.out_dir, self.llm_kind = request, out_dir, llm_kind
+        self.cfg = CrewConfig(latency_scale=latency, max_retries=max_retries, max_pm_rewrites=max_rewrites,
+                              model=model or DEFAULT_MODEL)
         self.scenario = Scenario(f"chat-{self.id}", "interactive session", request, faults)
         self.story_rows = make_criteria(rows, [], [])
         if not self.story_rows:
@@ -96,6 +97,7 @@ class ChatSession:
             feed, ask, status, error = self.feed[since:], self.ask, self.status, self.error
             n = len(self.feed)
         return {"id": self.id, "feed": feed, "next": n, "status": status, "ask": ask, "error": error,
+                "backend": {"kind": self.llm_kind, "model": None if self.llm_kind == "mock" else self.cfg.model},
                 "snapshot": self.snapshot(), "final": self.final}
 
     def snapshot(self) -> dict:

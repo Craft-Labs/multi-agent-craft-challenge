@@ -14,6 +14,7 @@ from pathlib import Path
 
 from ..domain import TOPIC_TEXT, TOPICS, UNTESTABLE
 from ..llm import MockLLM
+from ..runner import DEFAULT_MODEL, LLM_KINDS
 from ..scenarios import SCENARIOS
 from .session import FAULTS, ChatSession
 
@@ -28,6 +29,15 @@ def presets() -> list[dict]:
         out.append({"name": sc.name, "title": sc.title, "shows": sc.shows, "request": sc.request,
                     "topics": [c["topic"] for c in crit], "faults": sc.faults})
     return out
+
+
+def ollama_models() -> list[str]:
+    """Installed Ollama models, or [] if the server is not reachable (never raises)."""
+    try:
+        from ..llm.ollama_llm import OllamaLLM
+        return OllamaLLM(model="").installed_models()
+    except Exception:
+        return []
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -73,6 +83,8 @@ class Handler(BaseHTTPRequestHandler):
                 "topics": [{"id": t, "text": TOPIC_TEXT[t], "testable": t not in UNTESTABLE} for t in TOPICS],
                 "faults": [{"id": k, "label": v} for k, v in FAULTS.items()],
                 "presets": presets(), "anthropic": bool(os.environ.get("ANTHROPIC_API_KEY")),
+                "anthropic_model": DEFAULT_MODEL,
+                "ollama": ollama_models(),
                 "defaults": {"latency": 0.25, "max_retries": 2, "max_rewrites": 2}})
         m = re.fullmatch(r"/api/sessions/(\w+)(?:/(files))?", path)
         if m and (s := self._session(m.group(1))):
@@ -104,25 +116,35 @@ class Handler(BaseHTTPRequestHandler):
         rows = [{"topic": r.get("topic"), "text": str(r.get("text", ""))[:300]} for r in b.get("criteria", [])][:12]
         faults = {k: True for k in b.get("faults", []) if k in FAULTS}
         llm = b.get("llm", "mock")
-        if llm not in ("mock", "anthropic"):
+        if llm not in LLM_KINDS:
             raise ValueError("unknown llm backend")
+        model = str(b.get("model", "")).strip()[:120] or None
         latency = min(max(float(b.get("latency", 0.4)), 0.0), 2.0)
-        s = ChatSession(request, rows, faults, llm, latency,
+        s = ChatSession(request, rows, faults, llm, latency, model=model,
                         max_retries=min(max(int(b.get("max_retries", 2)), 0), 5),
                         max_rewrites=min(max(int(b.get("max_rewrites", 2)), 0), 5)).start()
         self.server.sessions[s.id] = s
         self._json({"id": s.id})
 
 
+class _Server(ThreadingHTTPServer):
+    # On Windows, SO_REUSEADDR lets a second server silently share the port (requests then reach either one).
+    allow_reuse_address = False
+
+
 def make_server(host: str = "127.0.0.1", port: int = 8765) -> ThreadingHTTPServer:
-    srv = ThreadingHTTPServer((host, port), Handler)
+    srv = _Server((host, port), Handler)
     srv.daemon_threads = True
     srv.sessions = {}
     return srv
 
 
 def serve(port: int = 8765, open_browser: bool = True) -> None:
-    srv = make_server(port=port)
+    try:
+        srv = make_server(port=port)
+    except OSError as exc:
+        raise SystemExit(f"cannot listen on 127.0.0.1:{port} ({exc.strerror}). Is another crew chat already running? "
+                         f"Stop it, or pick another port with --port {port + 1}.")
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
     print(f"Crew chat running at {url}   (Ctrl+C to stop)")
     if open_browser:

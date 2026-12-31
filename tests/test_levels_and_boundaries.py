@@ -98,6 +98,22 @@ def test_pm_rejects_delivery_with_unverified_criteria():
     assert "status" not in upd
 
 
+def test_raw_qa_evidence_reaches_the_developer_even_if_the_tech_lead_paraphrases_it():
+    """Real chain: QA model -> Tech Lead model -> developer. Each hop paraphrased; the evidence must survive."""
+    from crew.agents.qa import group_evidence
+    failed = [{"id": f"be.{n}", "detail": "AttributeError: 'sqlite3.Connection' has no attribute 'lastrowid' [line 15]"}
+              for n in ("add", "order", "remove")] + [{"id": "be.dedupe", "detail": "got 201"}]
+    assert group_evidence(failed) == ["be.add, be.order, be.remove: AttributeError: 'sqlite3.Connection' has no attribute "
+                                      "'lastrowid' [line 15]", "be.dedupe: got 201"], "identical failures collapse into one line"
+    ctx = ctx_for()
+    task = {"id": "v1-be", "role": "be", "story_version": 1, "status": "failed", "retry_count": 0, "feedback": ["vague advice"],
+            "evidence": group_evidence(failed), "last_failed": ["be.add"]}
+    upd = make_review(ctx, "tech_lead", "lead_review", SYSTEM["lead"], 2)({"story": {"version": 1}, "tasks": {"v1-be": task}})
+    fb = upd["tasks"]["v1-be"]["feedback"]
+    assert upd["tasks"]["v1-be"]["status"] == "needs_rework"
+    assert fb[0].startswith("Fix exactly these QA findings") and any("QA evidence (verbatim): be.add" in f and "lastrowid" in f for f in fb)
+
+
 def test_deadlocked_tasks_are_exhausted_not_looped():
     ctx = ctx_for()
     task = {"id": "v1-be", "role": "be", "story_version": 1, "status": "submitted", "retry_count": 0, "feedback": []}
