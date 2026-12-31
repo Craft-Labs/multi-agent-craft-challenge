@@ -1,0 +1,25 @@
+[   0.02s] L1 user       message    -> pm          raw feature request
+[  37.48s] L1 pm         llm_call                  refine request into a story
+[  37.48s] L1 pm         message    -> tech_lead   work order: story v1, 5 acceptance criteria
+[  55.72s] L2 tech_lead  llm_call                  decompose story
+[  55.73s] L2 tech_lead  message    -> db          assign v1-db-schema: Database schema
+[  55.73s] L2 tech_lead  message    -> be          assign v1-be-api: Implement Reading List CRUD API Endpoints
+[  55.73s] L2 tech_lead  message    -> fe          assign v1-fe-ui: Implement Reading List UI Components
+[  96.97s] L2 db         llm_call                  v1-db-schema attempt 1
+[  96.97s] L2 db         message    -> tech_lead   submitted v1-db-schema attempt 1: db/schema.sql, backend/reading_list.py
+[ 157.73s] L2 be         llm_call                  v1-be-api attempt 1
+[ 157.73s] L2 be         message    -> tech_lead   submitted v1-be-api attempt 1: backend/reading_list.py, db/schema.sql
+[ 228.87s] L2 fe         llm_call                  v1-fe-ui attempt 1
+[ 228.87s] L2 fe         message    -> tech_lead   submitted v1-fe-ui attempt 1: frontend/index.html
+[ 228.87s] L2 qa         message    -> tech_lead   v1-db-schema attempt 1: PASS
+[ 238.72s] L2 qa         llm_call                  triage v1-be-api
+[ 238.72s] L2 qa         message    -> tech_lead   v1-be-api attempt 1: FAIL (be.order)
+[ 239.30s] L2 qa         message    -> tech_lead   v1-fe-ui attempt 1: PASS
+[ 244.15s] L2 tech_lead  llm_call                  review QA findings
+[ 244.15s] L2 tech_lead  message    -> be          re-assign v1-be-api (retry 1/2) with QA feedback
+[ 309.61s] L2 be         llm_call                  v1-be-api attempt 2 (rework)
+[ 309.61s] L2 be         message    -> tech_lead   submitted v1-be-api attempt 2: backend/reading_list.py, db/schema.sql
+[ 310.02s] L2 qa         message    -> tech_lead   v1-be-api attempt 2: PASS
+[ 310.02s] L2 tech_lead  message    -> pm          DELIVERED story v1: 3/3 tasks passed QA
+[ 312.49s] L1 pm         llm_call                  acceptance review
+[ 312.49s] L1 pm         message    -> user        ACCEPTED story v1: All criteria have been verified and no unverified criteria exist.

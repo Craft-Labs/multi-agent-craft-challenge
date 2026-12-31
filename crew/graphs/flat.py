@@ -16,7 +16,8 @@ import json
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send
 
-from ..agents.lead import build_escalation, make_review, tasks_from_plan
+from ..agents.lead import build_escalation, contract_from_plan, make_review, tasks_from_plan
+from ..agents.pm import _story_criteria
 from ..agents.prompts import SYSTEM
 from ..agents.qa import make_qa
 from ..agents.views import verified_criteria
@@ -48,7 +49,7 @@ def build_flat_graph(ctx: RunContext, shared_context: bool):
                     "audit": events + [e2]}
         for t in tasks:
             events.append(ctx.msg(LEVEL, "supervisor", t["role"], f"assign {t['id']}: {t['title']}", criteria=ac_ids(t)))
-        return {**base, "contract": plan["contract"], "tasks": {t["id"]: t for t in tasks},
+        return {**base, "contract": contract_from_plan(story, plan), "tasks": {t["id"]: t for t in tasks},
                 "escalation": None, "outcome": None, "audit": events}
 
     def sup_plan(state):
@@ -56,8 +57,8 @@ def build_flat_graph(ctx: RunContext, shared_context: bool):
         out, e1 = ctx.call("supervisor", "sup_plan", LEVEL, SYSTEM["supervisor"],
                            json.dumps({"role": "sup_plan", "request": state["request"], "allowed_topics": TOPICS}),
                            "refine request + decompose")
-        story = {"version": 1, "title": out["story"]["title"], "summary": out["story"]["summary"],
-                 "criteria": out["story"]["criteria"], "deferred": []}
+        story = {"version": 1, "title": str(out["story"].get("title") or "Story"), "summary": str(out["story"].get("summary") or state["request"]),
+                 "criteria": _story_criteria(out["story"], [], []), "deferred": []}
         return apply_plan(state, story, out["plan"], [e0, e1], e1,
                           {"pm_rewrites": 0, "status": "running"})
 
@@ -72,8 +73,8 @@ def build_flat_graph(ctx: RunContext, shared_context: bool):
                    "next_version": story["version"] + 1, "story": story, **extras(state)}
         out, e1 = ctx.call("supervisor", "sup_rewrite", LEVEL, SYSTEM["supervisor"], json.dumps(payload),
                            f"self-rewrite story after '{esc['kind']}'")
-        new = {"version": story["version"] + 1, "title": out["story"]["title"], "summary": out["story"]["summary"],
-               "criteria": out["story"]["criteria"], "deferred": out["deferred"]}
+        new = {"version": story["version"] + 1, "title": story["title"], "summary": story["summary"],
+               "criteria": _story_criteria(out["story"], story["criteria"], out["deferred"]), "deferred": out["deferred"]}
         e2 = ctx.event(LEVEL, "supervisor", "action", f"story v{story['version']} -> v{new['version']}: {out['note']}")
         return apply_plan(state, new, out["plan"], [e1, e2], e1, {"pm_rewrites": used + 1})
 

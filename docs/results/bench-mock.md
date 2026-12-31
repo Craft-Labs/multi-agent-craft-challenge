@@ -2,20 +2,20 @@ _LLM backend: `mock` (input tokens are real prompt sizes; output tokens and late
 
 | Scenario | Architecture | OK | LLM calls | Input tok | Output tok | Total tok | Cost (USD) | Max prompt | Coord. tax | Retries | Escal. | Wall (s) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| happy | hierarchy | yes | 11 | 5,853 | 3,378 | 9,231 | 0.0682 | 1,279 | 27% | 2 | 0 | 3.75 |
-| happy | flat-shared | yes | 13 | 32,644 | 3,376 | 36,020 | 0.1486 | 3,778 | 47% | 2 | 0 | 3.92 |
-| happy | flat-lean | yes | 9 | 5,037 | 3,362 | 8,399 | 0.0655 | 1,279 | 20% | 2 | 0 | 3.81 |
-| vague | hierarchy | yes | 8 | 3,251 | 2,521 | 5,772 | 0.0476 | 536 | 51% | 0 | 1 | 2.86 |
-| vague | flat-shared | yes | 7 | 10,498 | 2,515 | 13,013 | 0.0692 | 2,732 | 56% | 0 | 1 | 2.84 |
-| vague | flat-lean | yes | 5 | 2,134 | 2,508 | 4,642 | 0.0440 | 536 | 39% | 0 | 1 | 2.6 |
-| stuck | hierarchy | yes | 18 | 11,222 | 6,704 | 17,926 | 0.1342 | 1,367 | 28% | 2 | 1 | 7.7 |
-| stuck | flat-shared | yes | 23 | 90,142 | 6,720 | 96,862 | 0.3712 | 6,927 | 51% | 2 | 1 | 8.21 |
-| stuck | flat-lean | yes | 15 | 9,982 | 6,692 | 16,674 | 0.1303 | 1,367 | 22% | 2 | 1 | 7.45 |
+| happy | hierarchy | yes | 11 | 6,481 | 3,475 | 9,956 | 0.0716 | 1,445 | 26% | 2 | 0 | 4.12 |
+| happy | flat-shared | yes | 13 | 34,470 | 3,474 | 37,944 | 0.1555 | 4,043 | 46% | 2 | 0 | 4.22 |
+| happy | flat-lean | yes | 9 | 5,665 | 3,460 | 9,125 | 0.0689 | 1,445 | 20% | 2 | 0 | 3.93 |
+| vague | hierarchy | yes | 8 | 3,543 | 2,618 | 6,161 | 0.0499 | 633 | 49% | 0 | 1 | 2.82 |
+| vague | flat-shared | yes | 7 | 11,290 | 2,613 | 13,903 | 0.0731 | 2,832 | 55% | 0 | 1 | 2.84 |
+| vague | flat-lean | yes | 5 | 2,426 | 2,606 | 5,032 | 0.0464 | 633 | 38% | 0 | 1 | 2.67 |
+| stuck | hierarchy | yes | 18 | 12,042 | 6,898 | 18,940 | 0.1396 | 1,485 | 27% | 2 | 1 | 8.02 |
+| stuck | flat-shared | yes | 23 | 93,664 | 6,915 | 100,579 | 0.3847 | 7,127 | 51% | 2 | 1 | 8.84 |
+| stuck | flat-lean | yes | 15 | 10,802 | 6,887 | 17,689 | 0.1357 | 1,485 | 22% | 2 | 1 | 7.98 |
 
 **Totals across scenarios**
 
 | Architecture | Success | LLM calls | Total tok | Cost (USD) | vs hierarchy (tokens) |
 |---|---|---|---|---|---|
-| hierarchy | 3/3 | 37 | 32,929 | 0.2500 | 1.00x |
-| flat-shared | 3/3 | 43 | 145,895 | 0.5890 | 4.43x |
-| flat-lean | 3/3 | 29 | 29,715 | 0.2399 | 0.90x |
+| hierarchy | 3/3 | 37 | 35,057 | 0.2611 | 1.00x |
+| flat-shared | 3/3 | 43 | 152,426 | 0.6133 | 4.35x |
+| flat-lean | 3/3 | 29 | 31,846 | 0.2510 | 0.91x |

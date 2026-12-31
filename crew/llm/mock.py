@@ -11,7 +11,7 @@ import json
 import re
 import time
 
-from ..domain import (ROLE_KEYS, ROLE_TITLES, TOPIC_LAYERS, TOPIC_TEXT, TOPICS, UNTESTABLE)
+from ..domain import (ROLE_KEYS, ROLE_TITLES, TOPIC_LAYERS, TOPIC_TEXT, TOPICS, UNTESTABLE, platform_contract)
 from ..domain import templates as T
 from .base import LLMResult, estimate_tokens
 
@@ -91,21 +91,7 @@ def _plan(p: dict) -> dict:
             tasks.append({"key": ROLE_KEYS[role], "role": role, "title": ROLE_TITLES[role],
                           "criteria": mine,
                           "spec": f"Implement the {ROLE_TITLES[role].lower()} for: " + "; ".join(c["text"] for c in mine)})
-    routes = [{"method": "POST", "path": "/api/reading-list", "body": {"url": "string", "title": "string?"},
-               "responses": {"201": "created item", "200": "existing item (duplicate URL)", "400": "invalid URL"}},
-              {"method": "GET", "path": "/api/reading-list", "responses": {"200": {"items": "newest first"}}},
-              {"method": "DELETE", "path": "/api/reading-list/{id}", "responses": {"204": "removed", "404": "not found / not yours"}}]
-    contract = {
-        "story_version": v,
-        "table": {"name": "reading_list_items", "columns": ["id", "user_id", "url", "title", "saved_at"],
-                  "unique": ["user_id", "url"]},
-        "backend": {"file": T.BE_PATH, "entrypoint": "handle_request(conn, method, path, user_id, body=None) -> (status, payload)",
-                    "routes": routes, "item": {"id": "int", "url": "str", "title": "str", "saved_at": "iso8601"}},
-        "frontend": {"file": T.FE_PATH, "hooks": {"form": "#add-form", "list": "#reading-list", "remove_button": ".remove-btn"}},
-        "database": {"file": T.DB_PATH},
-    }
-    if "realtime" in topics:
-        contract["backend"]["push"] = "subscribe(user_id) -> queue.Queue of {'type': 'added'|'removed', ...}"
+    contract = platform_contract(v, topics)
     return {"can_decompose": True, "contract": contract, "tasks": tasks}
 
 

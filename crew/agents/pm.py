@@ -3,17 +3,23 @@ import json
 
 from ..domain import TOPICS
 from ..runtime import RunContext
+from .human_pm import make_criteria
 from .prompts import SYSTEM
 from .views import pm_delivery_view
 
 LEVEL = 1
 
 
-def _check_story(out: dict) -> dict:
-    crit = out.get("criteria")
-    if not crit or not all({"id", "topic", "text", "testable"} <= set(c) for c in crit):
-        raise ValueError(f"PM returned a malformed story: {out}")
-    return out
+def _story_criteria(out: dict, existing: list, deferred: list) -> list:
+    """Validate a model-written story. Ids, topics and testability are normalised in code, not trusted:
+    a topic the domain has no checks for is untestable, otherwise it would be 'verified' vacuously."""
+    rows = out.get("criteria") if isinstance(out, dict) else None
+    if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
+        raise ValueError(f"PM returned a malformed story: {str(out)[:200]}")
+    criteria = make_criteria(rows, existing, deferred)
+    if not criteria:
+        raise ValueError("PM returned a story without acceptance criteria")
+    return criteria
 
 
 def make_pm_intake(ctx: RunContext):
@@ -22,9 +28,8 @@ def make_pm_intake(ctx: RunContext):
         out, e2 = ctx.call("pm", "pm_intake", LEVEL, SYSTEM["pm"],
                            json.dumps({"role": "pm_intake", "request": state["request"], "allowed_topics": TOPICS}),
                            "refine request into a story")
-        _check_story(out)
-        story = {"version": 1, "title": out["title"], "summary": out["summary"],
-                 "criteria": out["criteria"], "deferred": []}
+        story = {"version": 1, "title": str(out.get("title") or "Story"), "summary": str(out.get("summary") or state["request"]),
+                 "criteria": _story_criteria(out, [], []), "deferred": []}
         e3 = ctx.msg(LEVEL, "pm", "tech_lead", f"work order: story v1, {len(story['criteria'])} acceptance criteria",
                      criteria=[c["id"] for c in story["criteria"]])
         return {"story": story, "pm_rewrites": 0, "status": "running", "escalation": None,
@@ -39,13 +44,17 @@ def make_pm_acceptance(ctx: RunContext):
                            json.dumps({"role": "pm_accept", "story": {"version": state["story"]["version"],
                                                                      "criteria": state["story"]["criteria"]},
                                        "delivery": delivery}), "acceptance review")
-        if out["accepted"]:
-            e2 = ctx.msg(LEVEL, "pm", "user", f"ACCEPTED story v{state['story']['version']}: {out['reason']}")
-            return {"status": "accepted", "final_note": out["reason"], "escalation": None, "audit": [e1, e2]}
+        # The PM may be stricter than QA, never looser: unverified criteria can't be accepted.
+        accepted = bool(out.get("accepted")) and not delivery["unverified"]
+        missing = delivery["unverified"] or [str(m) for m in (out.get("missing") or [])]
+        reason = str(out.get("reason") or ("All acceptance criteria verified by QA." if accepted else f"Unverified criteria: {missing}"))
+        if accepted:
+            e2 = ctx.msg(LEVEL, "pm", "user", f"ACCEPTED story v{state['story']['version']}: {reason}")
+            return {"status": "accepted", "final_note": reason, "escalation": None, "audit": [e1, e2]}
         esc = {"id": f"esc-pm-{e1['seq']}", "kind": "acceptance_rejected", "from": "pm", "to": "pm",
-               "story_version": state["story"]["version"], "reason": out["reason"],
-               "failing_criteria": out["missing"], "evidence": []}
-        e2 = ctx.event(LEVEL, "pm", "escalation", f"acceptance rejected: {out['reason']}", escalation=esc)
+               "story_version": state["story"]["version"], "reason": reason,
+               "failing_criteria": missing, "evidence": []}
+        e2 = ctx.event(LEVEL, "pm", "escalation", f"acceptance rejected: {reason}", escalation=esc)
         return {"escalation": esc, "escalations": [{"seq": e2["seq"], **esc}], "audit": [e1, e2]}
     return pm_acceptance
 
@@ -67,10 +76,16 @@ def make_pm_handle_escalation(ctx: RunContext):
                                                  "summary": story["summary"], "criteria": story["criteria"],
                                                  "deferred": story.get("deferred", [])}}),
                            f"rewrite story after '{esc['kind']}'")
-        _check_story(out["story"])
-        new = {"version": story["version"] + 1, "title": out["story"]["title"], "summary": out["story"]["summary"],
-               "criteria": out["story"]["criteria"], "deferred": out.get("deferred", story.get("deferred", []))}
-        e2 = ctx.event(LEVEL, "pm", "action", f"story v{story['version']} -> v{new['version']}: {out['note']}")
+        new_story = out.get("story")
+        if not isinstance(new_story, dict):
+            raise ValueError(f"PM returned a rewrite without a story: {str(out)[:200]}")
+        deferred = out.get("deferred")
+        if not (isinstance(deferred, list) and all(isinstance(d, dict) for d in deferred)):
+            deferred = story.get("deferred", [])
+        new = {"version": story["version"] + 1, "title": str(new_story.get("title") or story["title"]),
+               "summary": str(new_story.get("summary") or story["summary"]),
+               "criteria": _story_criteria(new_story, story["criteria"], deferred), "deferred": deferred}
+        e2 = ctx.event(LEVEL, "pm", "action", f"story v{story['version']} -> v{new['version']}: {out.get('note') or 'story revised'}")
         e3 = ctx.msg(LEVEL, "pm", "tech_lead", f"work order: revised story v{new['version']}",
                      criteria=[c["id"] for c in new["criteria"]])
         return {"story": new, "pm_rewrites": used + 1, "escalation": None, "outcome": None, "audit": [e1, e2, e3]}

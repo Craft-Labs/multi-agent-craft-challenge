@@ -10,12 +10,13 @@ from pathlib import Path
 from .config import CrewConfig
 from .render import event_line, scorecard, timeline
 from .report import write_run
-from .runner import ARCHS, run_crew
+from .runner import ARCHS, DEFAULT_MODEL, LLM_KINDS, run_crew
 from .scenarios import SCENARIOS
 
 
 def cmd_run(a) -> int:
-    cfg = CrewConfig(latency_scale=a.latency, max_retries=a.max_retries, max_pm_rewrites=a.max_rewrites)
+    cfg = CrewConfig(latency_scale=a.latency, max_retries=a.max_retries, max_pm_rewrites=a.max_rewrites,
+                     model=a.model or DEFAULT_MODEL)
     sc = SCENARIOS[a.scenario]
     print(f"\n=== {sc.title} | scenario={sc.name} arch={a.arch} llm={a.llm} ===")
     print(f"request: {a.request or sc.request}\n")
@@ -34,7 +35,7 @@ def _median(rows: list[dict], key: str):
 
 
 def cmd_bench(a) -> int:
-    cfg = CrewConfig(latency_scale=a.latency)
+    cfg = CrewConfig(latency_scale=a.latency, model=a.model or DEFAULT_MODEL)
     scenarios = a.scenarios or list(SCENARIOS)
     archs = a.archs or list(ARCHS)
     table, raw = [], []
@@ -133,7 +134,8 @@ def main(argv=None) -> int:
     r = sub.add_parser("run", help="run one scenario")
     r.add_argument("--scenario", choices=SCENARIOS, default="happy")
     r.add_argument("--arch", choices=ARCHS, default="hierarchy")
-    r.add_argument("--llm", choices=["mock", "anthropic"], default="mock")
+    r.add_argument("--llm", choices=LLM_KINDS, default="mock")
+    r.add_argument("--model", help="model name for --llm anthropic / ollama (e.g. qwen-coder-7b)")
     r.add_argument("--request", help="override the scenario's raw feature request")
     r.add_argument("--latency", type=float, default=0.05, help="mock latency scale (0 = instant)")
     r.add_argument("--max-retries", type=int, default=2)
@@ -145,7 +147,8 @@ def main(argv=None) -> int:
     b = sub.add_parser("bench", help="compare architectures across scenarios")
     b.add_argument("--scenarios", nargs="*", choices=list(SCENARIOS))
     b.add_argument("--archs", nargs="*", choices=ARCHS)
-    b.add_argument("--llm", choices=["mock", "anthropic"], default="mock")
+    b.add_argument("--llm", choices=LLM_KINDS, default="mock")
+    b.add_argument("--model", help="model name for --llm anthropic / ollama")
     b.add_argument("--reps", type=int, default=3)
     b.add_argument("--latency", type=float, default=0.05)
     b.add_argument("--out", default="out/bench")

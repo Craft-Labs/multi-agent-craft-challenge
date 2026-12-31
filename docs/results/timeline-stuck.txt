@@ -1,19 +1,19 @@
-LLM call timeline (0 .. 8.09s, each column ~0.126s)
-        pm/pm_intake      |##                                                              |  0.03- 0.27s   297 in
- tech_lead/lead_plan      |  ######                                                        |  0.27- 1.04s   400 in
-        db/worker_db      |        #                                                       |  1.04- 1.15s   467 in
-        be/worker_be      |        #####                                                   |  1.04- 1.69s   613 in
-        fe/worker_fe      |        ####                                                    |  1.04- 1.52s   527 in
-        qa/qa_triage      |                #                                               |  2.08- 2.16s   928 in
- tech_lead/lead_review    |                    #                                           |  2.61- 2.70s   258 in
-        be/worker_be      |                     #####                                      |  2.70- 3.35s  1367 in
-        qa/qa_triage      |                              #                                 |  3.82- 3.89s   928 in
- tech_lead/lead_review    |                              #                                 |  3.89- 3.98s   258 in
-        be/worker_be      |                               #####                            |  3.98- 4.63s  1367 in
-        qa/qa_triage      |                                        #                       |  5.06- 5.13s   928 in
-        pm/pm_rewrite     |                                        ##                      |  5.14- 5.42s   608 in
- tech_lead/lead_plan      |                                          ######                |  5.43- 6.13s   361 in
-        db/worker_db      |                                                #               |  6.13- 6.25s   447 in
-        be/worker_be      |                                                #####           |  6.14- 6.77s   536 in
-        fe/worker_fe      |                                                ####            |  6.15- 6.63s   507 in
-        pm/pm_accept      |                                                               #|  8.04- 8.09s   425 in
+LLM call timeline (0 .. 8.05s, each column ~0.126s)
+        pm/pm_intake      |##                                                              |  0.02- 0.26s   297 in
+ tech_lead/lead_plan      |  ######                                                        |  0.26- 1.11s   400 in
+        db/worker_db      |        #                                                       |  1.11- 1.22s   564 in
+        be/worker_be      |        #####                                                   |  1.11- 1.76s   710 in
+        fe/worker_fe      |        ####                                                    |  1.11- 1.59s   625 in
+        qa/qa_triage      |                 #                                              |  2.21- 2.28s   928 in
+ tech_lead/lead_review    |                     #                                          |  2.75- 2.84s   258 in
+        be/worker_be      |                      #####                                     |  2.84- 3.49s  1485 in
+        qa/qa_triage      |                               #                                |  3.97- 4.04s   928 in
+ tech_lead/lead_review    |                                #                               |  4.04- 4.13s   258 in
+        be/worker_be      |                                ######                          |  4.13- 4.78s  1485 in
+        qa/qa_triage      |                                         #                      |  5.26- 5.33s   928 in
+        pm/pm_rewrite     |                                          ##                    |  5.34- 5.62s   608 in
+ tech_lead/lead_plan      |                                            ######              |  5.62- 6.40s   361 in
+        db/worker_db      |                                                  #             |  6.40- 6.52s   544 in
+        be/worker_be      |                                                  #####         |  6.40- 7.04s   633 in
+        fe/worker_fe      |                                                  ####          |  6.40- 6.89s   605 in
+        pm/pm_accept      |                                                               #|  8.00- 8.05s   425 in

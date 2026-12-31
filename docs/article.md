@@ -8,8 +8,8 @@ benchmarked it against two flat-supervisor versions of the same crew. The result
 useful than that:
 
 * A **naive flat supervisor** (LLM routing after every step, shared transcript) cost **4.4× more tokens** than the
-  hierarchy and its biggest prompt was **11× larger** than the PM's.
-* A **tuned flat supervisor** was **~10 % cheaper in tokens and 22 % cheaper in calls** than the hierarchy. This matches our
+  hierarchy and its biggest prompt was **~12× larger** than the PM's.
+* A **tuned flat supervisor** was **~9 % cheaper in tokens and 22 % cheaper in calls** than the hierarchy. This matches our
   team's earlier finding that a flat supervisor on Claude is more efficient than a multi-agent hierarchy.
 * What the hierarchy buys is **not visible in a cost column**: separate authority for *scope* and *acceptance*, escalation
   to a different decision-maker with evidence, and levels that can be tested and prompted independently.
@@ -126,28 +126,28 @@ topology:
 
 | Architecture | Success | LLM calls | Total tokens | Cost (illustr.) | Tokens vs hierarchy |
 |---|---|---|---|---|---|
-| hierarchy | 3/3 | 37 | 32,929 | $0.250 | 1.00× |
-| flat-shared | 3/3 | 43 | 145,895 | $0.589 | **4.43×** |
-| flat-lean | 3/3 | **29** | **29,715** | **$0.240** | **0.90×** |
+| hierarchy | 3/3 | 37 | 35,057 | $0.261 | 1.00× |
+| flat-shared | 3/3 | 43 | 152,426 | $0.613 | **4.35×** |
+| flat-lean | 3/3 | **29** | **31,846** | **$0.251** | **0.91×** |
 
 Per scenario, `stuck` (the most demanding):
 
 | | Calls | Tokens | Largest prompt | Coordination tax* |
 |---|---|---|---|---|
-| hierarchy | 18 | 17,926 | 1,367 (worker) | 28 % |
-| flat-shared | 23 | 96,862 | **6,927 (supervisor)** | 51 % |
-| flat-lean | 15 | 16,674 | 1,367 (worker) | 22 % |
+| hierarchy | 18 | 18,940 | 1,485 (worker) | 27 % |
+| flat-shared | 23 | 100,579 | **7,127 (supervisor)** | 51 % |
+| flat-lean | 15 | 17,689 | 1,485 (worker) | 22 % |
 
 \*share of tokens spent by PM / Tech Lead / Supervisor instead of building or checking.
 
-Per-role maximum prompt in `stuck`: hierarchy PM **608**, Tech Lead **400**, versus a shared-context supervisor **6,927**.
+Per-role maximum prompt in `stuck`: hierarchy PM **608**, Tech Lead **400**, versus a shared-context supervisor **7,127**.
 
 What the data says:
 
 1. **Context sharing is the expensive part, not the number of agents.** Flat-shared pays 4.4× because every call
-   re-reads everyone's code, and that grows with every retry (`happy` → `stuck`: 36k → 97k tokens, versus 9k → 18k for the hierarchy).
+   re-reads everyone's code, and that grows with every retry (`happy` → `stuck`: 38k → 101k tokens, versus 10k → 19k for the hierarchy).
 2. **Once the flat supervisor is tuned, it is cheaper than the hierarchy.** The gap is roughly two extra calls per story (the PM's separate intake and its independent acceptance review, on top of the Tech Lead's planning), which adds up to
-   +28 % calls, +11 % tokens, +4 % dollars (output tokens dominate price). In this simulation the wall-clock time
+   +28 % calls, +10 % tokens, +4 % dollars (output tokens dominate price). In this simulation the wall-clock time
    difference was within noise, as QA and code execution dominate.
 3. **Success was 3/3 everywhere.** The hierarchy is not "more accurate" here, and we found no cost metric that would justify it by itself.
 4. **Parallelism is architecture-independent.** All three reached 3 concurrent calls; LLM-time speedup ×1.2-1.3,
@@ -189,11 +189,14 @@ A simple rubric:
 
 ## 6. What this does and does not prove
 
-* **Mock LLM.** Prompts are the real JSON payloads, so input tokens and call counts are real structural measurements.
-  Output text is templated, and output tokens and latency are simulated. Prices are illustrative list prices. Cost ratios
-  with real Claude will differ, mainly because real outputs vary and real models can fail in ways our injected faults
-  don't. The `--llm anthropic` backend is implemented but **we have not run it against the live API**; treat the
-  numbers above as a hypothesis that a live `bench` run should confirm or refute.
+* **Mock LLM for the benchmark; one real local run.** Prompts are the real JSON payloads, so input tokens and call counts
+  in the tables are real structural measurements. Output text is templated, and output tokens and latency are simulated.
+  Prices are illustrative list prices, and real outputs vary, so treat the cost ratios as a hypothesis. We did run the
+  hierarchy once for real on a local model (Qwen3-Coder-30B-A3B via Ollama): it was accepted with 5/5 criteria verified in
+  5 minutes, 9 calls and 13,119 real tokens, after one QA-driven retry (`docs/results/real-qwen3-coder-30b-*`). A smaller
+  7B model could not pass the backend checks at all, and the hierarchy handled that safely (capped retries, evidence-carrying
+  escalations, a failed run reported honestly). **We have not run the flat baselines against a real model, nor the live
+  Claude API**, so the real-model comparison between architectures is still open.
 * **One domain, three scenarios.** The QA checks are specific to the reading-list domain pack; the success-rate ties (3/3) say
   nothing about reliability on messy real tasks, where flat supervisors are likely to fail more often as context grows.
   That is the experiment worth running next.
@@ -209,7 +212,7 @@ python -m venv .venv ; .\.venv\Scripts\python -m pip install -r requirements.txt
 .\.venv\Scripts\python -m crew run --scenario stuck --arch flat-shared
 .\.venv\Scripts\python -m crew bench                                # the tables above
 .\.venv\Scripts\python -m crew bench --llm anthropic --reps 1       # live numbers (needs ANTHROPIC_API_KEY)
-.\.venv\Scripts\python -m pytest                                    # 43 tests
+.\.venv\Scripts\python -m pytest                                    # 78 tests
 ```
 
 Artifacts, QA report, audit log and metrics land in `out/<scenario>-<arch>/`; `python -m crew replay <dir>`

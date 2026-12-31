@@ -103,6 +103,14 @@ def test_invalid_answers_are_rejected_and_do_not_unblock_the_crew():
         s.answer({"action": "abort"})
 
 
+def test_session_reports_which_backend_and_model_it_runs_on():
+    s = start()
+    assert s.poll()["backend"] == {"kind": "mock", "model": None}
+    wait(s, "waiting")
+    s.answer({"action": "abort"})
+    wait(s, "done")
+
+
 def test_session_requires_a_criterion():
     with pytest.raises(ValueError):
         ChatSession("x", [{"topic": "custom", "text": "  "}], {}, latency=0, out_dir=None)
@@ -129,6 +137,7 @@ def call(srv, path, body=None, host=None):
 def test_http_roundtrip(server):
     code, cfg = call(server, "/api/config")
     assert code == 200 and {p["name"] for p in cfg["presets"]} == {"happy", "vague", "stuck"}
+    assert cfg["anthropic_model"].startswith("claude") and isinstance(cfg["ollama"], list)
     code, page = call(server, "/")
     assert code == 200 and b"you are the PM" in page
     code, made = call(server, "/api/sessions", {"request": "save articles", "latency": 0,
